@@ -1,0 +1,10 @@
+fastapi>=0.110
+uvicorn>=0.29
+requests>=2.31
+pytrends>=4.9
+pandas>=2.0
+bertopic>=0.16
+sentence-transformers>=2.7
+beautifulsoup4>=4.12
+apscheduler>=3.10
+statsmodels>=0.14

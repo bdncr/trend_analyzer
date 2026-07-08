@@ -1,0 +1,19 @@
+# Нууц мэдээлэл — хэзээ ч commit хийхгүй
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Локал өгөгдлийн сан
+*.db
+*.sqlite3
+
+# Virtual environment
+venv/
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бизнес тренд шинжилгээ</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+/* ============ Дизайн токенууд ============ */
+:root, html[data-theme="light"] {
+  --page: #f9f9f7; --surface: #fcfcfb; --surface-2: #f2f1ed;
+  --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,.10);
+  --s1: #2a78d6; --s2: #1baf7a; --s3: #eda100; --s4: #008300; --s5: #4a3aa7; --s6: #e34948;
+  --good: #0ca30c; --good-text: #006300; --warning: #fab219; --critical: #d03b3b;
+  --accent: #2a78d6; --accent-soft: rgba(42,120,214,.10);
+  --shadow: 0 1px 3px rgba(11,11,11,.06);
+}
+html[data-theme="dark"] {
+  --page: #0d0d0d; --surface: #1a1a19; --surface-2: #232322;
+  --ink: #ffffff; --ink-2: #c3c2b7; --muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,.10);
+  --s1: #3987e5; --s2: #199e70; --s3: #c98500; --s4: #008300; --s5: #9085e9; --s6: #e66767;
+  --good: #0ca30c; --good-text: #0ca30c; --warning: #fab219; --critical: #d03b3b;
+  --accent: #3987e5; --accent-soft: rgba(57,135,229,.14);
+  --shadow: 0 1px 3px rgba(0,0,0,.4);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 14px; }
+body {
+  background: var(--page); color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: flex; min-height: 100vh;
+}
+a { color: inherit; }
+
+/* ============ Sidebar ============ */
+.sidebar {
+  width: 224px; flex-shrink: 0; background: var(--surface);
+  border-right: 1px solid var(--border); padding: 18px 12px;
+  display: flex; flex-direction: column; gap: 2px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 16px; }
+.logo .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--accent);
+  display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; }
+.logo .name { font-weight: 650; font-size: 13.5px; line-height: 1.25; }
+.logo .name small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border-radius: 8px; cursor: pointer; color: var(--ink-2); font-size: 13px;
+  border: none; background: none; width: 100%; text-align: left;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--ink); }
+.nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav-item svg { width: 17px; height: 17px; flex-shrink: 0; }
+.nav-sep { margin: 10px 10px 6px; font-size: 10.5px; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--muted); }
+.sys-status { margin-top: auto; padding: 10px; border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--muted); line-height: 1.6; }
+.sys-status .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  margin-right: 5px; background: var(--muted); }
+.sys-status .dot.on { background: var(--good); }
+
+/* ============ Main ============ */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  display: flex; align-items: center; gap: 12px; padding: 14px 24px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
+}
+.topbar h1 { font-size: 16px; font-weight: 650; margin-right: auto; }
+.search-box { position: relative; }
+.search-box input {
+  width: 260px; padding: 7px 12px 7px 32px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--page); color: var(--ink); font-size: 13px;
+}
+.search-box svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  width: 14px; height: 14px; color: var(--muted); }
+.icon-btn {
+  width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink-2); cursor: pointer;
+  display: grid; place-items: center;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+.icon-btn svg { width: 15px; height: 15px; }
+.updated { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+
+.content { padding: 22px 24px 40px; max-width: 1240px; width: 100%; margin: 0 auto; }
+.section { display: none; }
+.section.active { display: block; }
+.section-desc { color: var(--muted); font-size: 12.5px; margin-bottom: 16px; }
+
+/* ============ Cards & grid ============ */
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+.col-3 { grid-column: span 3; } .col-4 { grid-column: span 4; }
+.col-5 { grid-column: span 5; } .col-6 { grid-column: span 6; }
+.col-7 { grid-column: span 7; } .col-8 { grid-column: span 8; } .col-12 { grid-column: span 12; }
+@media (max-width: 1000px) {
+  .col-3 { grid-column: span 6; }
+  .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; }
+}
+@media (max-width: 640px) { .col-3 { grid-column: span 12; } }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 18px; box-shadow: var(--shadow);
+}
+.card-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+.card-head h2 { font-size: 14px; font-weight: 650; }
+.card-head .spacer { flex: 1; }
+.card-sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+
+/* ============ Stat tiles ============ */
+.stat .label { font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+.stat .value { font-size: 27px; font-weight: 650; line-height: 1.1; }
+.stat .delta { font-size: 12px; margin-top: 5px; }
+.stat .delta.up { color: var(--good-text); } .stat .delta.down { color: var(--critical); }
+.stat .delta.flat { color: var(--muted); }
+.stat canvas { margin-top: 8px; }
+
+/* ============ Элементүүд ============ */
+button.btn {
+  background: var(--accent); color: #fff; border: none; border-radius: 8px;
+  padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+button.btn:hover { opacity: .9; }
+button.btn:disabled { opacity: .5; cursor: default; }
+button.btn.ghost { background: var(--surface-2); color: var(--ink); border: 1px solid var(--border); }
+button.btn.sm { padding: 5px 10px; font-size: 12px; }
+select, input[type=text], input[type=number] {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px; font-size: 13px;
+}
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.chip { font-size: 11px; padding: 2.5px 9px; border-radius: 20px; background: var(--surface-2);
+  color: var(--ink-2); border: 1px solid var(--border); white-space: nowrap; }
+.chip.ok { color: var(--good-text); border-color: var(--good); }
+.chip.warn { color: var(--critical); border-color: var(--critical); }
+.chip.new { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+.list-item { padding: 9px 0; border-bottom: 1px solid var(--grid); font-size: 13px; }
+.list-item:last-child { border-bottom: none; }
+.list-item a { text-decoration: none; }
+.list-item a:hover { color: var(--accent); }
+.list-item .meta { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+
+.note {
+  background: var(--surface-2); border-left: 3px solid var(--warning); border-radius: 8px;
+  padding: 10px 13px; font-size: 12.5px; color: var(--ink-2); line-height: 1.55;
+}
+.note.info { border-left-color: var(--accent); }
+.note code { background: var(--page); padding: 1px 5px; border-radius: 4px; font-size: 11.5px; }
+.err { color: var(--critical); font-size: 12.5px; padding: 8px 0; }
+
+/* AI тайлан */
+.ai-report { font-size: 13.5px; line-height: 1.65; }
+.ai-report h3 { font-size: 13px; margin: 12px 0 4px; color: var(--ink); }
+.ai-report ul, .ai-report ol { padding-left: 20px; margin: 4px 0; }
+.ai-report li { margin: 3px 0; }
+.ai-report strong { font-weight: 650; }
+
+/* Салбарын bar */
+.catbar { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12.5px; }
+.catbar .name { width: 175px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.catbar .bar-wrap { flex: 1; background: var(--surface-2); border-radius: 6px; height: 18px; overflow: hidden; }
+.catbar .bar { height: 100%; background: var(--s1); border-radius: 4px 6px 6px 4px; min-width: 3px; }
+.catbar .val { width: 76px; text-align: right; color: var(--ink-2); font-size: 12px;
+  font-variant-numeric: tabular-nums; }
+
+/* Tag cloud */
+.cloud { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.cloud .tag { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 4px 11px; cursor: pointer; transition: .15s; line-height: 1.4; }
+.cloud .tag:hover { border-color: var(--accent); color: var(--accent); }
+.cloud .tag .n { color: var(--muted); font-size: .78em; margin-left: 5px;
+  font-variant-numeric: tabular-nums; }
+
+/* Хүснэгт */
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th { text-align: left; font-size: 11.5px; color: var(--muted); font-weight: 600;
+  padding: 6px 10px; border-bottom: 1px solid var(--grid); }
+.tbl td { padding: 8px 10px; border-bottom: 1px solid var(--grid);
+  font-variant-numeric: tabular-nums; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl .num { text-align: right; }
+
+/* Sentiment legend */
+.senti-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 0; }
+.senti-row .sw { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.senti-row b { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* Skeleton */
+@keyframes shimmer { 0% { opacity: .45; } 50% { opacity: .85; } 100% { opacity: .45; } }
+.skel { border-radius: 8px; background: var(--surface-2); animation: shimmer 1.4s infinite; }
+.skel.line { height: 13px; margin: 9px 0; }
+.skel.line.w60 { width: 60%; } .skel.line.w80 { width: 80%; } .skel.line.w40 { width: 40%; }
+.skel.block { height: 130px; margin: 8px 0; }
+
+/* Toast */
+#toasts { position: fixed; bottom: 20px; right: 20px; z-index: 100; display: flex;
+  flex-direction: column; gap: 8px; }
+.toast { background: var(--ink); color: var(--page); border-radius: 10px; padding: 11px 16px;
+  font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.25); animation: toastIn .2s ease-out; max-width: 340px; }
+@keyframes toastIn { from { transform: translateY(8px); opacity: 0; } }
+
+canvas.chart { width: 100%; }
+.graph-wrap { position: relative; }
+#graph-tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--page);
+  font-size: 12px; padding: 6px 10px; border-radius: 8px; display: none; z-index: 5; max-width: 260px; }
+
+/* Mobile */
+@media (max-width: 820px) {
+  body { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; flex-direction: row;
+    overflow-x: auto; padding: 8px; align-items: center; }
+  .logo { padding: 0 8px; } .logo .name small { display: none; }
+  .nav-item { white-space: nowrap; width: auto; }
+  .nav-item span.lbl { display: none; }
+  .nav-sep, .sys-status { display: none; }
+  .search-box input { width: 140px; }
+  .topbar { padding: 10px 14px; } .content { padding: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ Sidebar ============ -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="mark">Т</div>
+    <div class="name">Тренд шинжилгээ<small>Бизнесийн самбар</small></div>
+  </div>
+  <div class="nav-sep">Шинжилгээ</div>
+  <button class="nav-item active" data-sec="overview">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+    <span class="lbl">Тойм</span></button>
+  <button class="nav-item" data-sec="mn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+    <span class="lbl">Монгол тренд</span></button>
+  <button class="nav-item" data-sec="world">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 4 5.7 4 9s-1.5 6.4-4 9c-2.5-2.6-4-5.7-4-9s1.5-6.4 4-9z"/></svg>
+    <span class="lbl">Дэлхий ба сошиал</span></button>
+  <button class="nav-item" data-sec="demand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6L5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+    <span class="lbl">Эрэлт (зар, худалдаа)</span></button>
+  <div class="nav-sep">Хэрэгсэл</div>
+  <button class="nav-item" data-sec="compare">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+    <span class="lbl">Харьцуулалт</span></button>
+  <button class="nav-item" data-sec="forecast">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-5 4 3 6-8"/><path d="M21 21H3V3" stroke-linecap="round"/></svg>
+    <span class="lbl">Таамаглал</span></button>
+  <button class="nav-item" data-sec="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <span class="lbl">Утгын хайлт</span></button>
+  <div class="nav-sep">Автоматжуулалт</div>
+  <button class="nav-item" data-sec="alerts">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+    <span class="lbl">Сонордуулга</span></button>
+  <button class="nav-item" data-sec="reports">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 15h6M9 11h2"/></svg>
+    <span class="lbl">Тайлан ба экспорт</span></button>
+  <div class="sys-status" id="sys-status">
+    <div><span class="dot"></span>Систем ачаалж байна...</div>
+  </div>
+</nav>
+
+<!-- ============ Main ============ -->
+<div class="main">
+  <div class="topbar">
+    <h1 id="sec-title">Тойм</h1>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="global-search" type="text" placeholder="Түүхэн трендээс утгаар хайх...  ( / )">
+    </div>
+    <span class="updated" id="last-updated"></span>
+    <button class="icon-btn" id="refresh-btn" title="Шинэчлэх">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-2.6-6.4M21 3v6h-6"/></svg>
+    </button>
+    <button class="icon-btn" id="theme-btn" title="Гэрэл / харанхуй">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
+    </button>
+  </div>
+
+  <div class="content">
+
+  <!-- ============ ТОЙМ ============ -->
+  <section class="section active" id="sec-overview">
+    <div class="grid">
+      <div class="card stat col-3">
+        <div class="label">Мэдээ (сүүлийн 24ц)</div>
+        <div class="value" id="kpi-articles">—</div>
+        <div class="delta" id="kpi-articles-delta"></div>
+      </div>
+      <div class="card stat col-3">
+        <div class="label">Мэдээллийн өнгө аяс</div>
+        <div class="value" id="kpi-mood">—</div>
+        <div class="delta" id="kpi-mood-sub"></div>
+      </div>
+      <div class="card stat col-3">
+        <div class="label">Хамгийн идэвхтэй салбар</div>
+        <div class="value" id="kpi-cat" style="font-size:17px;padding-top:5px">—</div>
+        <div class="delta flat" id="kpi-cat-sub"></div>
+      </div>
+      <div class="card stat col-3">
+        <div class="label">Мэдээний урсгал (14 хоног)</div>
+        <canvas id="spark-flow" height="52"></canvas>
+        <div class="delta flat" id="kpi-history-sub"></div>
+      </div>
+
+      <div class="card col-8">
+        <div class="card-head">
+          <h2>🤖 AI бизнес боломжийн тайлан</h2>
+          <span class="chip" id="ai-provider"></span>
+          <span class="spacer"></span>
+          <button class="btn sm ghost" onclick="loadAIReport(true)">Дахин үүсгэх</button>
+        </div>
+        <div class="card-sub">Өнөөдрийн тренд, салбарын идэвх, өнгө аясаас LLM-ийн гаргасан зөвлөмж</div>
+        <div id="ai-report"><div class="skel line w80"></div><div class="skel line"></div><div class="skel line w60"></div></div>
+      </div>
+
+      <div class="card col-4">
+        <div class="card-head"><h2>Өнгө аясын задаргаа</h2></div>
+        <div class="card-sub">Сүүлийн 24ц-ийн мэдээний гарчгаар</div>
+        <div style="max-width:170px;margin:0 auto"><canvas id="senti-donut"></canvas></div>
+        <div id="senti-legend" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-head">
+          <h2>🔥 Өсөж буй сэдвүүд</h2>
+          <span class="spacer"></span>
+          <button class="btn sm ghost" onclick="go('mn')">Бүгд →</button>
+        </div>
+        <div class="card-sub">BERTopic кластер · өсөлт x = өмнөх 7 хоногийн суурьтай харьцуулав</div>
+        <div id="ov-topics"><div class="skel line"></div><div class="skel line w80"></div><div class="skel line w60"></div></div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-head"><h2>🏭 Салбарын идэвх</h2></div>
+        <div class="card-sub">Мэдээний урсгалын салбарын хуваарилалт (24ц)</div>
+        <div id="ov-cats"><div class="skel line"></div><div class="skel line w80"></div><div class="skel line w60"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ МОНГОЛ ТРЕНД ============ -->
+  <section class="section" id="sec-mn">
+    <div class="section-desc">Монголын мэдээний сайтуудын урсгалаас илрүүлсэн сэдэв, түлхүүр үг, хамаарал. Түүхэн бааз өссөн тусам өсөлтийн эрч (x) нарийсна.</div>
+    <div class="grid">
+      <div class="card col-7">
+        <div class="card-head"><h2>Тренд сэдвүүд</h2><span class="chip" id="mn-meta"></span></div>
+        <div class="card-sub">Утгаар нь кластерласан сэдвүүд. 🆕 = суурь үед огт байгаагүй шинэ сэдэв</div>
+        <div id="mn-topics"><div class="skel line"></div><div class="skel line w80"></div><div class="skel line w60"></div></div>
+      </div>
+      <div class="card col-5">
+        <div class="card-head"><h2>Түлхүүр үгийн үүл</h2></div>
+        <div class="card-sub">Давтамж ба өсөлтөөр жинлэгдсэн — дарвал таамаглал руу очно</div>
+        <div id="mn-cloud"><div class="skel block"></div></div>
+      </div>
+      <div class="card col-8">
+        <div class="card-head"><h2>Сэдвийн хамаарлын сүлжээ</h2></div>
+        <div class="card-sub">Нэг мэдээнд хамт дурдагдсан үгс холбогдоно · дугуйн хэмжээ = давтамж · <span style="color:var(--s2)">■</span> шинэ сэдэв</div>
+        <div class="graph-wrap">
+          <canvas id="topic-graph" class="chart" height="360"></canvas>
+          <div id="graph-tip"></div>
+        </div>
+      </div>
+      <div class="card col-4">
+        <div class="card-head"><h2>Өнгө аясын жишээ</h2></div>
+        <div class="card-sub">Хамгийн эерэг ба сөрөг мэдээнүүд</div>
+        <div id="mn-senti-samples"><div class="skel line"></div><div class="skel line w80"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ДЭЛХИЙ БА СОШИАЛ ============ -->
+  <section class="section" id="sec-world">
+    <div class="section-desc">Олон улсын хайлтын тренд, Монголын YouTube, TikTok/Instagram дохионууд.</div>
+    <div class="grid">
+      <div class="card col-6">
+        <div class="card-head">
+          <h2>🌍 Google Trends</h2>
+          <span class="spacer"></span>
+          <select id="geo-select">
+            <option value="US">🇺🇸 АНУ</option><option value="JP">🇯🇵 Япон</option>
+            <option value="KR">🇰🇷 Солонгос</option><option value="CN">🇨🇳 Хятад</option>
+            <option value="RU">🇷🇺 Орос</option><option value="DE">🇩🇪 Герман</option>
+            <option value="GB">🇬🇧 Их Британи</option>
+          </select>
+        </div>
+        <div class="card-sub">Өдөр тутмын хамгийн их өссөн хайлтууд (Монголыг дэмждэггүй тул МН трендийг мэдээнээс тооцдог)</div>
+        <div id="global-trends"><div class="skel line"></div><div class="skel line w80"></div></div>
+      </div>
+      <div class="card col-6">
+        <div class="card-head"><h2>▶️ YouTube Trending Монгол</h2></div>
+        <div class="card-sub">Монголд тренд болж буй видеонууд</div>
+        <div id="yt-trends"><div class="skel line"></div><div class="skel line w80"></div></div>
+      </div>
+      <div class="card col-6">
+        <div class="card-head">
+          <h2>💬 YouTube сэтгэгдлийн шинжилгээ</h2>
+          <span class="spacer"></span>
+          <button class="btn sm ghost" onclick="loadYTComments()">Шинжлэх</button>
+        </div>
+        <div class="card-sub">Тренд видеоны сэтгэгдлээс түлхүүр үг + өнгө аяс (API квот зарцуулна — товч дарж эхлүүлнэ)</div>
+        <div id="yt-comments"><div class="note info">«Шинжлэх» товч дарж тренд видеонуудын сэтгэгдлийг татна.</div></div>
+      </div>
+      <div class="card col-6">
+        <div class="card-head"><h2>🎵 TikTok тренд hashtag</h2><span class="chip" id="tt-method"></span></div>
+        <div class="card-sub">Албан бус эх сурвалж — түр тасалдаж болно</div>
+        <div id="tiktok"><div class="skel line"></div><div class="skel line w80"></div></div>
+      </div>
+      <div class="card col-6">
+        <div class="card-head"><h2>📸 Instagram hashtag</h2></div>
+        <div id="instagram"><div class="skel line"></div></div>
+      </div>
+      <div class="card col-6">
+        <div class="card-head"><h2>📘 Facebook хуудас</h2></div>
+        <div id="fb-content"><div class="skel line"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ЭРЭЛТ ============ -->
+  <section class="section" id="sec-demand">
+    <div class="section-desc">Зар, e-commerce сайтуудын шинэ заруудаас гаргасан бодит эрэлтийн дохио — иргэд юу зарж, юу хайж байна.</div>
+    <div class="grid">
+      <div class="card col-6">
+        <div class="card-head"><h2>Эрэлттэй түлхүүр үгс</h2></div>
+        <div class="card-sub">Зарын гарчгуудад хамгийн их давтагдаж буй үгс</div>
+        <div id="ec-cloud"><div class="skel block"></div></div>
+      </div>
+      <div class="card col-6">
+        <div class="card-head"><h2>Эрэлтийн салбарын бүтэц</h2></div>
+        <div class="card-sub">Зарын урсгалыг бизнесийн салбараар ангилав</div>
+        <div id="ec-cats"><div class="skel line"></div><div class="skel line w80"></div></div>
+      </div>
+      <div class="card col-12">
+        <div class="card-head"><h2>Эх сурвалжууд ба сүүлийн зарууд</h2></div>
+        <div id="ec-sources"><div class="skel line"></div><div class="skel line w80"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ХАРЬЦУУЛАЛТ ============ -->
+  <section class="section" id="sec-compare">
+    <div class="section-desc">Брэнд, өрсөлдөгч, түлхүүр үгсийг зэрэгцүүлж хараарай — Монголын мэдээн дэх дурдагдал ба Google хайлтын хандлага хоёр өөр өнцөг өгнө.</div>
+    <div class="grid">
+      <div class="card col-12">
+        <div class="card-head"><h2>🏢 Мэдээн дэх дурдагдлын харьцуулалт</h2></div>
+        <div class="card-sub">Танай баазад цугласан Монголын мэдээнээс нэр бүрийн өдөр тутмын дурдагдлыг тоолно. Ж: <a href="#" onclick="setBench('хаан банк, голомт банк');return false" style="color:var(--accent)">хаан банк vs голомт банк</a></div>
+        <div class="row" style="margin-bottom:12px">
+          <input id="bench-names" type="text" style="flex:1;min-width:230px" placeholder="ж: хаан банк, голомт банк, худалдаа хөгжлийн банк" value="банк, уурхай">
+          <select id="bench-days"><option value="14">14 хоног</option><option value="30" selected>30 хоног</option><option value="60">60 хоног</option></select>
+          <button class="btn" onclick="loadBenchmark()">Харьцуулах</button>
+        </div>
+        <div id="bench-status"></div>
+        <canvas id="bench-chart" class="chart" height="90"></canvas>
+        <div id="bench-samples" style="margin-top:10px"></div>
+      </div>
+      <div class="card col-12">
+        <div class="card-head"><h2>📈 Google хайлтын хандлага (pytrends)</h2></div>
+        <div class="card-sub">1–5 үгийг таслалаар тусгаарлана. МН-ийн хайлтын хэмжээ бага тул өгөгдөл сийрэг байж болно.</div>
+        <div class="row" style="margin-bottom:12px">
+          <input id="cmp-keywords" type="text" style="flex:1;min-width:230px" placeholder="ж: coffee shop, coworking" value="bitcoin, gold price">
+          <select id="cmp-geo"><option value="">🌍 Дэлхий</option><option value="MN">🇲🇳 Монгол</option><option value="US">🇺🇸 АНУ</option></select>
+          <select id="cmp-time"><option value="today 3-m">3 сар</option><option value="today 12-m">1 жил</option><option value="today 5-y">5 жил</option></select>
+          <button class="btn" onclick="loadCompare()">Харьцуулах</button>
+        </div>
+        <div id="cmp-status"></div>
+        <canvas id="cmp-chart" class="chart" height="90"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ТААМАГЛАЛ ============ -->
+  <section class="section" id="sec-forecast">
+    <div class="section-desc">SQLite-д цугласан түүхэн өгөгдөлд Holt-Winters загвар тааруулж сэдвийн ирэх хандлагыг таамаглана. Түүх урт байх тусам нарийсна.</div>
+    <div class="grid">
+      <div class="card col-12">
+        <div class="row" style="margin-bottom:12px">
+          <input id="fc-keyword" type="text" style="flex:1;min-width:200px" placeholder="ж: зээл, ноолуур, шатахуун...">
+          <select id="fc-days"><option value="7">7 хоног</option><option value="14" selected>14 хоног</option><option value="30">30 хоног</option></select>
+          <button class="btn" onclick="loadForecast()">Таамаглах</button>
+        </div>
+        <div id="fc-status"></div>
+        <canvas id="fc-chart" class="chart" height="90"></canvas>
+        <div id="fc-verdict" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ УТГЫН ХАЙЛТ ============ -->
+  <section class="section" id="sec-search">
+    <div class="section-desc">Түүхэн мэдээн дундаас <b>утгаар</b> хайна — яг ижил үг байх албагүй, төстэй утгатай хуучин трендүүдийг олно (embedding + cosine ижилслэл).</div>
+    <div class="grid">
+      <div class="card col-12">
+        <div class="row" style="margin-bottom:12px">
+          <input id="sem-q" type="text" style="flex:1;min-width:230px" placeholder="ж: цахилгаан машины импорт, барилгын салбарын хямрал...">
+          <button class="btn" onclick="loadSemantic()">Хайх</button>
+          <span class="chip" id="sem-status"></span>
+        </div>
+        <div id="sem-results"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ СОНОРДУУЛГА ============ -->
+  <section class="section" id="sec-alerts">
+    <div class="section-desc">Бизнестээ хамаатай үгсээ бүртгэвэл өсөлтийн эрч босго давмагц Telegram/Email-ээр автоматаар мэдэгдэнэ (цаг тутам шалгадаг).</div>
+    <div class="grid">
+      <div class="card col-8">
+        <div class="card-head">
+          <h2>Хянах үгсийн жагсаалт</h2>
+          <span class="spacer"></span>
+          <button class="btn sm ghost" onclick="checkAlertsNow()">Одоо шалгах</button>
+        </div>
+        <div class="row" style="margin-bottom:12px">
+          <input id="watch-kw" type="text" style="flex:1;min-width:160px" placeholder="ж: кофе, үл хөдлөх, банк...">
+          <input id="watch-th" type="number" style="width:110px" placeholder="босго %" value="100" min="10" step="10">
+          <button class="btn" onclick="addWatch()">+ Нэмэх</button>
+        </div>
+        <div id="watchlist"><div class="skel line"></div><div class="skel line w80"></div></div>
+      </div>
+      <div class="card col-4">
+        <div class="card-head"><h2>Мэдэгдлийн суваг</h2></div>
+        <div id="alert-channels"><div class="skel line"></div></div>
+        <button class="btn sm ghost" style="margin-top:10px" onclick="testAlert()">Туршилтын мэдэгдэл илгээх</button>
+      </div>
+      <div class="card col-12">
+        <div class="card-head"><h2>Сонордуулгын түүх</h2></div>
+        <div id="alert-log"><div class="skel line"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ТАЙЛАН ============ -->
+  <section class="section" id="sec-reports">
+    <div class="section-desc">Долоо хоногийн нэгдсэн тайлан ба өгөгдлийн экспорт. Digest Даваа гараг бүр автоматаар имэйлдэгдэнэ (SMTP тохируулсан бол).</div>
+    <div class="grid">
+      <div class="card col-8">
+        <div class="card-head">
+          <h2>📊 Долоо хоногийн Trend Digest</h2>
+          <span class="spacer"></span>
+          <a href="/digest.html" target="_blank"><button class="btn sm ghost">Хэвлэх / PDF</button></a>
+          <button class="btn sm ghost" onclick="sendDigest()">Имэйлээр илгээх</button>
+        </div>
+        <div id="digest-preview"><div class="skel line"></div><div class="skel line w80"></div></div>
+      </div>
+      <div class="card col-4">
+        <div class="card-head"><h2>⬇️ Өгөгдөл татах</h2></div>
+        <div class="card-sub">CSV нь Excel-д шууд нээгдэнэ (кирилл дэмжинэ)</div>
+        <div class="row" style="gap:6px">
+          <a href="/api/export/keywords?fmt=csv"><button class="btn sm ghost">Түлхүүр үгс CSV</button></a>
+          <a href="/api/export/categories?fmt=csv"><button class="btn sm ghost">Салбарууд CSV</button></a>
+          <a href="/api/export/articles?fmt=csv"><button class="btn sm ghost">Мэдээний түүх CSV</button></a>
+          <a href="/api/export/youtube?fmt=csv"><button class="btn sm ghost">YouTube CSV</button></a>
+          <a href="/api/export/keywords?fmt=json"><button class="btn sm ghost">JSON</button></a>
+          <a href="/api/export/digest?fmt=json"><button class="btn sm ghost">Digest JSON</button></a>
+        </div>
+        <div class="card-head" style="margin-top:18px"><h2>⚙️ Background worker</h2></div>
+        <div id="sched-info"><div class="skel line"></div></div>
+        <button class="btn sm ghost" style="margin-top:8px" onclick="runJob('collect')">Одоо цуглуулах</button>
+      </div>
+    </div>
+  </section>
+
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+/* ================= Суурь ================= */
+const $ = id => document.getElementById(id);
+const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'М' : n >= 1e3 ? (n/1e3).toFixed(1)+'К' : (n ?? 0).toLocaleString();
+const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const SERIES = () => [cssVar('--s1'), cssVar('--s2'), cssVar('--s3'), cssVar('--s4'), cssVar('--s5'), cssVar('--s6')];
+const charts = {};   // Chart.js instance registry — theme солиход дахин зурна
+const rebuilders = {};
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 4200);
+}
+function skel(lines = 3) {
+  return '<div class="skel line"></div><div class="skel line w80"></div><div class="skel line w60"></div>'.repeat(Math.ceil(lines/3));
+}
+
+/* ================= Theme ================= */
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('theme', t);
+  Object.values(rebuilders).forEach(fn => fn());   // бүх графикийг шинэ токенээр дахин зурна
+}
+$('theme-btn').onclick = () =>
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+applyTheme(localStorage.getItem('theme') ||
+  (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+/* ================= Chart helpers ================= */
+function baseOpts(extra = {}) {
+  return {
+    responsive: true, maintainAspectRatio: true, animation: { duration: 300 },
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: true, labels: { color: cssVar('--ink-2'), boxWidth: 14, boxHeight: 3,
+        font: { size: 11.5 }, usePointStyle: false } },
+      tooltip: {
+        backgroundColor: cssVar('--ink'), titleColor: cssVar('--page'), bodyColor: cssVar('--page'),
+        cornerRadius: 8, padding: 10, displayColors: true, boxWidth: 8, boxHeight: 8,
+      },
+      ...extra.plugins,
+    },
+    scales: {
+      x: { ticks: { color: cssVar('--muted'), maxTicksLimit: 9, font: { size: 10.5 } },
+           grid: { display: false }, border: { color: cssVar('--axis') } },
+      y: { ticks: { color: cssVar('--muted'), font: { size: 10.5 }, precision: 0 },
+           grid: { color: cssVar('--grid'), lineWidth: 1 }, border: { display: false },
+           beginAtZero: true, ...extra.y },
+    },
+    ...extra.root,
+  };
+}
+function lineDataset(label, data, color, opts = {}) {
+  return { label, data, borderColor: color, backgroundColor: color + '1a',
+    borderWidth: 2, tension: .3, pointRadius: 0, pointHoverRadius: 5,
+    pointHoverBackgroundColor: color, pointHoverBorderColor: cssVar('--surface'),
+    pointHoverBorderWidth: 2, ...opts };
+}
+function renderChart(key, canvasId, cfgFn) {
+  rebuilders[key] = () => {
+    if (charts[key]) { charts[key].destroy(); delete charts[key]; }
+    const el = $(canvasId);
+    if (el && cfgFn._data !== undefined) charts[key] = new Chart(el, cfgFn(cfgFn._data));
+  };
+  return data => { cfgFn._data = data; rebuilders[key](); };
+}
+
+/* ================= Навигаци ================= */
+const TITLES = { overview: 'Тойм', mn: 'Монгол тренд', world: 'Дэлхий ба сошиал',
+  demand: 'Эрэлт (зар, худалдаа)', compare: 'Харьцуулалт', forecast: 'Таамаглал',
+  search: 'Утгын хайлт', alerts: 'Сонордуулга', reports: 'Тайлан ба экспорт' };
+const loaded = {};
+function go(sec) {
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + sec));
+  $('sec-title').textContent = TITLES[sec] || '';
+  location.hash = sec;
+  if (!loaded[sec]) { loaded[sec] = true; LOADERS[sec]?.(); }
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('.nav-item').forEach(b => b.onclick = () => go(b.dataset.sec));
+$('refresh-btn').onclick = () => {
+  const sec = location.hash.slice(1) || 'overview';
+  loaded[sec] = true; LOADERS[sec]?.(); toast('Шинэчилж байна...');
+};
+$('global-search').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    go('search'); $('sem-q').value = e.target.value.trim(); loadSemantic();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+    e.preventDefault(); $('global-search').focus();
+  }
+});
+
+/* ================= ТОЙМ ================= */
+const drawFlow = renderChart('flow', 'spark-flow', d => ({
+  type: 'line',
+  data: { labels: d.map(p => p.date.slice(5)),
+    datasets: [lineDataset('Мэдээ', d.map(p => p.count), cssVar('--s1'), { fill: true })] },
+  options: { ...baseOpts(), plugins: { legend: { display: false }, tooltip: {
+      backgroundColor: cssVar('--ink'), titleColor: cssVar('--page'), bodyColor: cssVar('--page'),
+      cornerRadius: 8, padding: 8 } },
+    scales: { x: { display: false }, y: { display: false, beginAtZero: true } } },
+}));
+const drawDonut = renderChart('donut', 'senti-donut', s => ({
+  type: 'doughnut',
+  data: { labels: ['Эерэг', 'Саармаг', 'Сөрөг'],
+    datasets: [{ data: [s.positive, s.neutral, s.negative],
+      backgroundColor: [cssVar('--good'), cssVar('--muted'), cssVar('--critical')],
+      borderColor: cssVar('--surface'), borderWidth: 2 }] },
+  options: { cutout: '68%', plugins: { legend: { display: false }, tooltip: {
+    backgroundColor: cssVar('--ink'), titleColor: cssVar('--page'), bodyColor: cssVar('--page'),
+    cornerRadius: 8, padding: 8 } } },
+}));
+
+async function loadOverview() {
+  try {
+    const d = await api('/api/overview');
+    const diff = d.article_count_24h - d.article_count_prev24h;
+    $('kpi-articles').textContent = d.article_count_24h;
+    $('kpi-articles-delta').className = 'delta ' + (diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat');
+    $('kpi-articles-delta').textContent = (diff >= 0 ? '+' : '') + diff + ' өмнөх 24ц-аас';
+    const m = d.mood_index;
+    $('kpi-mood').textContent = (m > 0 ? '+' : '') + m;
+    $('kpi-mood').style.color = m > 10 ? cssVar('--good-text') : m < -10 ? cssVar('--critical') : '';
+    $('kpi-mood-sub').className = 'delta flat';
+    $('kpi-mood-sub').textContent = m > 10 ? 'ерөнхийдөө эерэг' : m < -10 ? 'ерөнхийдөө сөрөг' : 'тэнцвэртэй';
+    $('kpi-cat').textContent = d.top_category;
+    $('kpi-cat-sub').textContent = 'идэвхтэй эх сурвалж: ' + d.active_sources.length;
+    $('kpi-history-sub').textContent = 'Түүхэн бааз: ' + d.history_days + ' хоног';
+    drawFlow(d.daily_flow);
+    drawDonut(d.sentiment_counts || { positive: d.sentiment.positive_pct, neutral: d.sentiment.neutral_pct, negative: d.sentiment.negative_pct });
+    $('senti-legend').innerHTML = [
+      ['Эерэг', d.sentiment.positive_pct, '--good'],
+      ['Саармаг', d.sentiment.neutral_pct, '--muted'],
+      ['Сөрөг', d.sentiment.negative_pct, '--critical'],
+    ].map(([l, v, c]) => `<div class="senti-row"><span class="sw" style="background:var(${c})"></span>${l}<b>${v}%</b></div>`).join('');
+    // Системийн төлөв (sidebar)
+    const sch = d.scheduler || {};
+    $('sys-status').innerHTML =
+      `<div><span class="dot ${sch.running ? 'on' : ''}"></span>Worker: ${sch.running ? (sch.backend || 'идэвхтэй') : 'унтраалттай'}</div>` +
+      `<div><span class="dot ${d.llm_available ? 'on' : ''}"></span>AI: ${d.llm_available ? d.llm_provider : 'түлхүүргүй'}</div>` +
+      `<div><span class="dot ${(d.channels.telegram || d.channels.email) ? 'on' : ''}"></span>Мэдэгдэл: ${[d.channels.telegram && 'Telegram', d.channels.email && 'Email'].filter(Boolean).join(', ') || 'сувaггүй'}</div>` +
+      `<div><span class="dot ${d.semantic.indexed > 0 ? 'on' : ''}"></span>Индекс: ${d.semantic.indexed}/${d.semantic.total_articles}</div>`;
+    $('last-updated').textContent = 'Шинэчлэгдсэн: ' + new Date().toLocaleTimeString('mn-MN', {hour:'2-digit',minute:'2-digit'});
+  } catch (e) { toast('Тойм ачаалахад алдаа: ' + e.message); }
+  loadAIReport();
+  loadOvTrends();
+}
+
+/* Markdown → HTML (жижиг, аюулгүй хөрвүүлэгч) */
+function mdToHtml(md) {
+  let h = esc(md);
+  h = h.replace(/^### (.*)$/gm, '<h3>$1</h3>').replace(/^## (.*)$/gm, '<h3>$1</h3>')
+       .replace(/^# (.*)$/gm, '<h3>$1</h3>')
+       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+       .replace(/^\s*[-•] (.*)$/gm, '<li>$1</li>')
+       .replace(/^\s*(\d+)\. (.*)$/gm, '<li><strong>$1.</strong> $2</li>');
+  h = h.replace(/(<li>[\s\S]*?<\/li>)(?!\s*<li>)/g, '<ul>$1</ul>');
+  return h.split(/\n{2,}/).map(p => p.startsWith('<') ? p : '<p>' + p.replace(/\n/g, '<br>') + '</p>').join('');
+}
+
+async function loadAIReport(force) {
+  if (force) $('ai-report').innerHTML = skel(3);
+  try {
+    const d = await api('/api/ai-report');
+    if (d.available) {
+      $('ai-provider').textContent = d.provider + ' · ' + d.model;
+      $('ai-report').innerHTML = '<div class="ai-report">' + mdToHtml(d.report) + '</div>';
+    } else {
+      $('ai-provider').textContent = 'идэвхгүй';
+      // LLM байхгүй бол дүрэмд суурилсан insight-аар нөхнө
+      const ins = await api('/api/insights');
+      $('ai-report').innerHTML =
+        `<div class="note" style="margin-bottom:10px">${esc(d.note)}</div>` +
+        ins.insights.map(i => `<div class="note info" style="margin-bottom:8px">${esc(i)}</div>`).join('');
+    }
+  } catch (e) { $('ai-report').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+let mnData = null;
+async function fetchMN() { if (!mnData) mnData = await api('/api/mn-trends'); return mnData; }
+
+function topicRow(t, hasBase) {
+  const flag = t.is_new ? ' <span class="chip new">🆕 шинэ</span>' : (t.burst >= 2 ? ' 🔥' : '');
+  return `<div class="list-item">
+    <a href="#" onclick="quickForecast('${esc((t.keywords || [t.label])[0] || '')}');return false"><b>${esc(t.label)}</b></a>${flag}
+    <span style="color:var(--muted);font-size:12px"> · ${t.count} мэдээ${hasBase ? ' · өсөлт x' + t.burst : ''}</span>
+    <div class="meta">${(t.articles || []).slice(0, 2).map(a =>
+      `<a href="${esc(a.link)}" target="_blank" style="color:var(--muted)">↳ ${esc(a.title)}</a>`).join('<br>')}</div>
+  </div>`;
+}
+
+async function loadOvTrends() {
+  try {
+    const d = await fetchMN();
+    if (d.topics?.available && d.topics.topics.length) {
+      $('ov-topics').innerHTML = d.topics.topics.slice(0, 6).map(t => topicRow(t, d.has_baseline)).join('');
+    } else if (d.trending_keywords.length) {
+      $('ov-topics').innerHTML = d.trending_keywords.slice(0, 8).map(k =>
+        topicRow({ label: k.keyword, keywords: [k.keyword], count: k.count, burst: k.burst,
+                   is_new: k.is_new, articles: k.sample_links }, d.has_baseline)).join('');
+    } else {
+      $('ov-topics').innerHTML = '<div class="note">Мэдээ татагдсангүй — эх сурвалж эсвэл холболтоо шалгана уу.</div>';
+    }
+    renderCats('ov-cats', d.categories);
+  } catch (e) { $('ov-topics').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+function renderCats(elId, cats) {
+  if (!cats?.length) { $(elId).innerHTML = '<div class="note">Ангилах өгөгдөл алга.</div>'; return; }
+  const max = cats[0].article_count;
+  $(elId).innerHTML = cats.map(c => `
+    <div class="catbar">
+      <span class="name" title="${esc(c.category)}">${esc(c.category)}</span>
+      <div class="bar-wrap"><div class="bar" style="width:${Math.round(100 * c.article_count / max)}%"></div></div>
+      <span class="val">${c.article_count} · ${c.share_pct}%</span>
+    </div>`).join('');
+}
+
+/* ================= МОНГОЛ ТРЕНД ================= */
+async function loadMN() {
+  try {
+    mnData = null;
+    const d = await fetchMN();
+    $('mn-meta').textContent = `${d.article_count} мэдээ · бааз ${d.history_days} хоног`;
+    const baseNote = d.has_baseline ? '' :
+      '<div class="note" style="margin-bottom:10px">⏳ Түүхэн суурь хуримтлагдаагүй тул өсөлтийн эрч 1-2 хоногийн дараа ялгарч эхэлнэ.</div>';
+    if (d.topics?.available && d.topics.topics.length) {
+      $('mn-topics').innerHTML = baseNote + d.topics.topics.slice(0, 14).map(t => topicRow(t, d.has_baseline)).join('');
+    } else {
+      const note = d.topics && !d.topics.available ?
+        `<div class="note" style="margin-bottom:10px">${esc(d.topics.note)}</div>` : '';
+      $('mn-topics').innerHTML = note + baseNote +
+        (d.trending_keywords.length ? d.trending_keywords.slice(0, 14).map(k =>
+          topicRow({ label: k.keyword, keywords: [k.keyword], count: k.count, burst: k.burst,
+                     is_new: k.is_new, articles: k.sample_links }, d.has_baseline)).join('')
+         : '<div class="note">Өгөгдөл алга.</div>');
+    }
+    // Түлхүүр үгийн үүл
+    if (d.trending_keywords.length) {
+      const maxS = Math.max(...d.trending_keywords.map(k => k.score));
+      $('mn-cloud').innerHTML = '<div class="cloud">' + d.trending_keywords.map(k => {
+        const size = 12 + 9 * Math.sqrt(k.score / maxS);
+        const flag = k.is_new ? ' 🆕' : (k.burst >= 2 ? ' 🔥' : '');
+        return `<span class="tag" style="font-size:${size.toFixed(1)}px" title="өсөлт x${k.burst}"
+          onclick="quickForecast('${esc(k.keyword)}')">${esc(k.keyword)}${flag}<span class="n">${k.count}</span></span>`;
+      }).join('') + '</div>';
+    } else $('mn-cloud').innerHTML = '<div class="note">Өгөгдөл алга.</div>';
+    loadGraph();
+    loadSentiSamples();
+  } catch (e) { $('mn-topics').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+async function loadSentiSamples() {
+  try {
+    const s = await api('/api/sentiment');
+    const item = (a, cls) => `<div class="list-item">
+      <span style="color:var(--${cls});font-weight:700">${cls === 'good-text' ? '▲' : '▼'}</span>
+      <a href="${esc(a.link)}" target="_blank">${esc(a.title)}</a>
+      <div class="meta">${esc(a.source)}</div></div>`;
+    $('mn-senti-samples').innerHTML =
+      (s.positive_articles || []).slice(0, 4).map(a => item(a, 'good-text')).join('') +
+      (s.negative_articles || []).slice(0, 4).map(a => item(a, 'critical')).join('') ||
+      '<div class="note">Жишээ алга.</div>';
+  } catch (e) { $('mn-senti-samples').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+
+/* ---- Сэдвийн сүлжээ (canvas force layout) ---- */
+let graphState = null;
+async function loadGraph() {
+  try {
+    const d = await api('/api/topic-graph');
+    if (!d.nodes.length) { return; }
+    graphState = d;
+    rebuilders['graph'] = drawGraph;
+    drawGraph();
+  } catch (e) { /* граф нэмэлт зүйл тул алдааг чимээгүй өнгөрөөнө */ }
+}
+function drawGraph() {
+  if (!graphState) return;
+  const canvas = $('topic-graph');
+  const wrap = canvas.parentElement;
+  const W = canvas.width = wrap.clientWidth * devicePixelRatio;
+  const H = canvas.height = 360 * devicePixelRatio;
+  canvas.style.height = '360px';
+  const ctx = canvas.getContext('2d');
+  const nodes = graphState.nodes.map(n => ({ ...n,
+    x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0,
+    r: (7 + 5 * Math.sqrt(n.count)) * devicePixelRatio }));
+  const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+  const edges = graphState.edges.filter(e => byId[e.source] && byId[e.target]);
+
+  // Энгийн force simulation — 220 давталт
+  for (let it = 0; it < 220; it++) {
+    for (const a of nodes) {
+      for (const b of nodes) {
+        if (a === b) continue;
+        let dx = a.x - b.x, dy = a.y - b.y;
+        let d2 = dx * dx + dy * dy + 0.01, d = Math.sqrt(d2);
+        const rep = 2600 * devicePixelRatio * devicePixelRatio / d2;
+        a.vx += dx / d * rep; a.vy += dy / d * rep;
+      }
+      a.vx += (W / 2 - a.x) * 0.012; a.vy += (H / 2 - a.y) * 0.012;
+    }
+    for (const e of edges) {
+      const a = byId[e.source], b = byId[e.target];
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) + 0.01;
+      const want = 90 * devicePixelRatio, f = (d - want) * 0.004 * Math.min(e.weight, 3);
+      a.vx += dx / d * f * d; a.vy += dy / d * f * d;
+      b.vx -= dx / d * f * d; b.vy -= dy / d * f * d;
+    }
+    for (const n of nodes) {
+      n.x = Math.max(n.r, Math.min(W - n.r, n.x + n.vx * 0.08));
+      n.y = Math.max(n.r, Math.min(H - n.r, n.y + n.vy * 0.08));
+      n.vx *= 0.5; n.vy *= 0.5;
+    }
+  }
+  // Зурах
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = cssVar('--grid');
+  for (const e of edges) {
+    const a = byId[e.source], b = byId[e.target];
+    ctx.lineWidth = Math.min(e.weight, 3) * devicePixelRatio;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  const sorted = [...nodes].sort((x, y) => y.count - x.count);
+  const labeled = new Set(sorted.slice(0, 12).map(n => n.id));
+  for (const n of nodes) {
+    ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7);
+    ctx.fillStyle = n.is_new ? cssVar('--s2') : cssVar('--s1');
+    ctx.fill();
+    ctx.lineWidth = 2 * devicePixelRatio; ctx.strokeStyle = cssVar('--surface'); ctx.stroke();
+    if (labeled.has(n.id)) {
+      ctx.fillStyle = cssVar('--ink');
+      ctx.font = `${11 * devicePixelRatio}px system-ui`;
+      ctx.textAlign = 'center';
+      ctx.fillText(n.id, n.x, n.y - n.r - 5 * devicePixelRatio);
+    }
+  }
+  canvas.onmousemove = ev => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (ev.clientX - rect.left) * devicePixelRatio, my = (ev.clientY - rect.top) * devicePixelRatio;
+    const hit = nodes.find(n => (n.x - mx) ** 2 + (n.y - my) ** 2 < (n.r + 6 * devicePixelRatio) ** 2);
+    const tip = $('graph-tip');
+    if (hit) {
+      tip.style.display = 'block';
+      tip.style.left = (ev.clientX - rect.left + 12) + 'px';
+      tip.style.top = (ev.clientY - rect.top - 10) + 'px';
+      tip.innerHTML = `<b>${esc(hit.id)}</b> · ${hit.count} мэдээ · өсөлт x${hit.burst}${hit.is_new ? ' · 🆕 шинэ' : ''}`;
+      canvas.style.cursor = 'pointer';
+    } else { tip.style.display = 'none'; canvas.style.cursor = 'default'; }
+  };
+  canvas.onclick = ev => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (ev.clientX - rect.left) * devicePixelRatio, my = (ev.clientY - rect.top) * devicePixelRatio;
+    const hit = nodes.find(n => (n.x - mx) ** 2 + (n.y - my) ** 2 < (n.r + 6 * devicePixelRatio) ** 2);
+    if (hit) quickForecast(hit.id);
+  };
+}
+
+/* ================= ДЭЛХИЙ БА СОШИАЛ ================= */
+async function loadWorld() { loadGlobal(); loadYT(); loadTikTok(); loadInstagram(); loadFB(); }
+$('geo-select').onchange = () => loadGlobal();
+
+async function loadGlobal() {
+  $('global-trends').innerHTML = skel(3);
+  try {
+    const geo = $('geo-select').value;
+    const d = await api('/api/global-trends?geo=' + geo);
+    const trends = (d.trends || []).filter(t => !t.error);
+    if (!trends.length) { $('global-trends').innerHTML = '<div class="note">Өгөгдөл олдсонгүй.</div>'; return; }
+    $('global-trends').innerHTML = trends.slice(0, 10).map(t => `
+      <div class="list-item">
+        <a href="https://trends.google.com/trends/explore?q=${encodeURIComponent(t.title)}&geo=${geo}" target="_blank">${esc(t.title)}</a>
+        <span style="color:var(--warning);font-weight:700;font-size:12px"> ${esc(t.traffic)}</span>
+        <div class="meta">${t.news.length ? esc(t.news[0].title) + ' — ' + esc(t.news[0].source) : ''}</div>
+      </div>`).join('');
+  } catch (e) { $('global-trends').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+async function loadYT() {
+  try {
+    const d = await api('/api/youtube-trends?region=MN');
+    if (!d.available) { $('yt-trends').innerHTML = `<div class="note">${esc(d.note)}</div>`; return; }
+    $('yt-trends').innerHTML = d.videos.slice(0, 10).map(v => `
+      <div class="list-item">
+        <a href="${esc(v.url)}" target="_blank">${esc(v.title)}</a>
+        <div class="meta">${esc(v.channel)} · ${fmt(v.views)} үзэлт · ${fmt(v.likes)} лайк</div>
+      </div>`).join('');
+  } catch (e) { $('yt-trends').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+async function loadYTComments() {
+  $('yt-comments').innerHTML = skel(3);
+  try {
+    const d = await api('/api/youtube-comments');
+    if (!d.available) { $('yt-comments').innerHTML = `<div class="note">${esc(d.note)}</div>`; return; }
+    const s = d.sentiment;
+    const maxN = Math.max(...d.keywords.map(k => k.count), 1);
+    $('yt-comments').innerHTML =
+      `<div class="row" style="margin-bottom:10px">
+        <span class="chip">${d.comment_count} сэтгэгдэл · ${d.video_count} видео</span>
+        <span class="chip ok">эерэг ${s.positive_pct}%</span>
+        <span class="chip warn">сөрөг ${s.negative_pct}%</span>
+      </div>
+      <div class="cloud" style="margin-bottom:12px">` +
+      d.keywords.slice(0, 25).map(k => {
+        const size = 11 + 8 * Math.sqrt(k.count / maxN);
+        return `<span class="tag" style="font-size:${size.toFixed(1)}px">${esc(k.word)}<span class="n">${k.count}</span></span>`;
+      }).join('') + '</div>' +
+      d.top_comments.slice(0, 5).map(c => `<div class="list-item">${esc(c.text)}
+        <div class="meta">${esc(c.author)} · 👍 ${c.likes} · ${c.sentiment === 'positive' ? '▲ эерэг' : c.sentiment === 'negative' ? '▼ сөрөг' : '– саармаг'}</div></div>`).join('');
+  } catch (e) { $('yt-comments').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+async function loadTikTok() {
+  try {
+    const d = await api('/api/tiktok');
+    $('tt-method').textContent = d.method || '';
+    if (!d.available) { $('tiktok').innerHTML = `<div class="note">${esc(d.note)}</div>`; return; }
+    $('tiktok').innerHTML = d.hashtags.slice(0, 12).map(h => `
+      <div class="list-item">
+        <a href="${esc(h.url)}" target="_blank">#${esc(h.hashtag)}</a>
+        ${h.rank ? `<span class="chip">#${h.rank}</span>` : ''}
+        <div class="meta">${h.views ? fmt(h.views) + ' үзэлт' : ''}${h.posts ? ' · ' + fmt(h.posts) + ' бичлэг' : ''}</div>
+      </div>`).join('');
+  } catch (e) { $('tiktok').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+async function loadInstagram() {
+  try {
+    const d = await api('/api/instagram');
+    if (!d.available) { $('instagram').innerHTML = `<div class="note">${esc(d.note)}</div>`; return; }
+    $('instagram').innerHTML = d.hashtags.map(h =>
+      `<div style="margin-bottom:8px"><b>#${esc(h.hashtag)}</b>` +
+      h.posts.slice(0, 3).map(p => `<div class="list-item"><a href="${esc(p.url)}" target="_blank">${esc(p.caption) || '(зурагт пост)'}</a>
+        <div class="meta">❤ ${fmt(p.likes)} · 💬 ${fmt(p.comments)}</div></div>`).join('') + '</div>').join('');
+  } catch (e) { $('instagram').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+async function loadFB() {
+  try {
+    const d = await api('/api/facebook');
+    if (!d.available) { $('fb-content').innerHTML = `<div class="note">${esc(d.note)}</div>`; return; }
+    $('fb-content').innerHTML = d.posts.slice(0, 8).map(p => `
+      <div class="list-item">${esc(p.message)}
+        <div class="meta">👍 ${p.reactions} · 💬 ${p.comments} · ↗ ${p.shares}</div>
+      </div>`).join('');
+  } catch (e) { $('fb-content').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+/* ================= ЭРЭЛТ ================= */
+async function loadDemand() {
+  $('ec-cloud').innerHTML = '<div class="skel block"></div>';
+  try {
+    const d = await api('/api/ecommerce');
+    if (!d.available) {
+      $('ec-cloud').innerHTML = `<div class="note">${esc(d.note || 'Эх сурвалж холбогдсонгүй.')}</div>`;
+      $('ec-cats').innerHTML = '';
+      $('ec-sources').innerHTML = d.sources.map(s =>
+        `<div class="list-item"><b>${esc(s.name)}</b> <span class="chip warn">амжилтгүй</span>
+         <div class="meta">${esc(s.note || '')}</div></div>`).join('');
+      return;
+    }
+    const maxN = Math.max(...d.keywords.map(k => k.count), 1);
+    $('ec-cloud').innerHTML = d.keywords.length ? '<div class="cloud">' + d.keywords.map(k => {
+      const size = 11.5 + 9 * Math.sqrt(k.count / maxN);
+      return `<span class="tag" style="font-size:${size.toFixed(1)}px" onclick="quickForecast('${esc(k.word)}')">${esc(k.word)}<span class="n">${k.count}</span></span>`;
+    }).join('') + '</div>' : '<div class="note">Түлхүүр үг цөөн байна.</div>';
+    renderCats('ec-cats', d.categories.map(c => ({ category: c.category, article_count: c.count, share_pct: c.share_pct })));
+    $('ec-sources').innerHTML = d.sources.map(s => `
+      <div style="margin-bottom:12px">
+        <b>${esc(s.name)}</b> ${s.available
+          ? `<span class="chip ok">${s.item_count} зар</span>`
+          : `<span class="chip warn">амжилтгүй</span> <span style="font-size:11px;color:var(--muted)">${esc(s.note || '')}</span>`}
+        <div class="row" style="margin-top:6px;gap:6px">${s.items.slice(0, 12).map(i =>
+          `<a class="chip" style="text-decoration:none" href="${esc(i.link)}" target="_blank">${esc(i.title.slice(0, 48))}</a>`).join('')}</div>
+      </div>`).join('');
+  } catch (e) { $('ec-cloud').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+/* ================= ХАРЬЦУУЛАЛТ ================= */
+const drawBench = renderChart('bench', 'bench-chart', d => ({
+  type: 'line',
+  data: {
+    labels: d.series[d.names[0]].map(p => p.date.slice(5)),
+    datasets: d.names.map((n, i) => lineDataset(n, d.series[n].map(p => p.count), SERIES()[i % 6])),
+  },
+  options: baseOpts(),
+}));
+function setBench(v) { $('bench-names').value = v; loadBenchmark(); }
+async function loadBenchmark() {
+  const names = $('bench-names').value.trim();
+  if (!names) return;
+  $('bench-status').innerHTML = '<div class="skel line w40"></div>';
+  try {
+    const d = await api(`/api/benchmark?names=${encodeURIComponent(names)}&days=${$('bench-days').value}`);
+    if (d.error) { $('bench-status').innerHTML = `<div class="note">${esc(d.error)}</div>`; return; }
+    $('bench-status').innerHTML = d.history_days < 7 ?
+      `<div class="note" style="margin-bottom:8px">Түүхэн бааз дөнгөж ${d.history_days} хоног тул график богино байна — өдөр өнгөрөх тусам баяжна.</div>` : '';
+    drawBench(d);
+    $('bench-samples').innerHTML = d.names.map((n, i) => {
+      const total = d.totals[n];
+      const sam = d.samples[n] || [];
+      return `<div style="margin-bottom:8px">
+        <span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${SERIES()[i % 6]};margin-right:6px"></span>
+        <b>${esc(n)}</b> — нийт ${total} дурдагдал
+        ${sam.length ? '<div class="meta" style="margin-left:16px">' + sam.slice(0, 2).map(a =>
+          `<a href="${esc(a.link)}" target="_blank" style="color:var(--muted)">↳ ${esc(a.title)}</a>`).join('<br>') + '</div>' : ''}
+      </div>`;
+    }).join('');
+  } catch (e) { $('bench-status').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+const drawCmp = renderChart('cmp', 'cmp-chart', d => ({
+  type: 'line',
+  data: { labels: d.dates,
+    datasets: Object.entries(d.series).map(([name, vals], i) =>
+      lineDataset(name, vals, SERIES()[i % 6], { fill: true })) },
+  options: baseOpts({ y: { min: 0, max: 100 } }),
+}));
+async function loadCompare() {
+  const kws = $('cmp-keywords').value.trim();
+  if (!kws) return;
+  $('cmp-status').innerHTML = '<div class="skel line w40"></div><div style="color:var(--muted);font-size:12px">Google Trends-ээс татаж байна (10-20 сек)...</div>';
+  try {
+    const d = await api(`/api/compare?keywords=${encodeURIComponent(kws)}&geo=${$('cmp-geo').value}&timeframe=${encodeURIComponent($('cmp-time').value)}`);
+    if (d.error) { $('cmp-status').innerHTML = `<div class="note">${esc(d.error)}</div>`; return; }
+    $('cmp-status').innerHTML = '';
+    drawCmp(d);
+  } catch (e) { $('cmp-status').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+/* ================= ТААМАГЛАЛ ================= */
+function quickForecast(kw) { go('forecast'); $('fc-keyword').value = kw; loadForecast(); }
+const drawFC = renderChart('fc', 'fc-chart', d => {
+  const histLabels = d.history.map(p => p.date.slice(5));
+  const fcLabels = d.forecast.map(p => p.date.slice(5));
+  const histData = d.history.map(p => p.count);
+  const fcData = [...Array(d.history.length - 1).fill(null), histData[histData.length - 1],
+                  ...d.forecast.map(p => p.count)];
+  return {
+    type: 'line',
+    data: {
+      labels: [...histLabels, ...fcLabels],
+      datasets: [
+        lineDataset('Бодит дурдагдал', [...histData, ...Array(fcLabels.length).fill(null)], cssVar('--s1'), { fill: true }),
+        lineDataset('Таамаглал', fcData, cssVar('--s5'), { borderDash: [6, 4] }),
+      ],
+    },
+    options: baseOpts(),
+  };
+});
+async function loadForecast() {
+  const kw = $('fc-keyword').value.trim();
+  if (!kw) { toast('Түлхүүр үг оруулна уу'); return; }
+  $('fc-status').innerHTML = '<div class="skel line w40"></div>';
+  $('fc-verdict').innerHTML = '';
+  try {
+    const d = await api(`/api/forecast?keyword=${encodeURIComponent(kw)}&days=${$('fc-days').value}`);
+    if (!d.available) {
+      $('fc-status').innerHTML = `<div class="note">${esc(d.note)}</div>`;
+      if (d.history) drawFC({ history: d.history, forecast: [] });
+      return;
+    }
+    $('fc-status').innerHTML = '';
+    drawFC(d);
+    const cls = d.direction === 'өснө' ? 'good-text' : d.direction === 'буурна' ? 'critical' : 'muted';
+    const arrow = d.direction === 'өснө' ? '▲' : d.direction === 'буурна' ? '▼' : '→';
+    $('fc-verdict').innerHTML = `
+      <div class="note info">
+        <b style="color:var(--${cls})">${arrow} «${esc(d.keyword)}» ирэх 7 хоногт ${esc(d.direction)}</b>
+        (${d.change_pct > 0 ? '+' : ''}${d.change_pct}% сүүлийн 7 хоногийн дундажтай харьцуулахад)<br>
+        <span style="color:var(--muted);font-size:12px">Арга: ${esc(d.method)} · Түүх: ${d.history_days} хоног · ${esc(d.note)}</span>
+      </div>`;
+  } catch (e) { $('fc-status').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+/* ================= УТГЫН ХАЙЛТ ================= */
+async function loadSemantic() {
+  const q = $('sem-q').value.trim();
+  if (!q) return;
+  $('sem-results').innerHTML = skel(3);
+  try {
+    const d = await api(`/api/semantic-search?q=${encodeURIComponent(q)}`);
+    $('sem-status').textContent = d.method === 'semantic' ?
+      `семантик · ${d.indexed} индекслэгдсэн` : 'үгэн хайлт';
+    if (!d.results.length) {
+      $('sem-results').innerHTML = `<div class="note">${esc(d.note || 'Илэрц олдсонгүй.')}</div>`; return;
+    }
+    $('sem-results').innerHTML =
+      (d.note ? `<div class="note" style="margin-bottom:10px">${esc(d.note)}</div>` : '') +
+      d.results.map(r => `
+      <div class="list-item">
+        <a href="${esc(r.link)}" target="_blank">${esc(r.title)}</a>
+        ${r.similarity ? `<span class="chip">${Math.round(r.similarity * 100)}% төстэй</span>` : ''}
+        <div class="meta">${esc(r.source)} · ${esc(r.date)}</div>
+      </div>`).join('');
+  } catch (e) { $('sem-results').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+}
+
+/* ================= СОНОРДУУЛГА ================= */
+async function loadAlerts() {
+  try {
+    const d = await api('/api/watchlist');
+    renderWatchlist(d);
+    const ch = d.channels;
+    $('alert-channels').innerHTML =
+      `<div class="senti-row"><span class="sw" style="background:var(--${ch.telegram ? 'good' : 'muted'})"></span>Telegram<b>${ch.telegram ? 'холбогдсон' : 'тохируулаагүй'}</b></div>
+       <div class="senti-row"><span class="sw" style="background:var(--${ch.email ? 'good' : 'muted'})"></span>Email (SMTP)<b>${ch.email ? 'холбогдсон' : 'тохируулаагүй'}</b></div>` +
+      (ch.note ? `<div class="note" style="margin-top:8px;font-size:11.5px">${esc(ch.note)}</div>` : '');
+  } catch (e) { $('watchlist').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+  loadAlertLog();
+}
+function renderWatchlist(d) {
+  if (!d.items.length) {
+    $('watchlist').innerHTML = '<div class="note info">Хянах үг бүртгээгүй байна. Бизнестээ хамаатай үгээ нэмээрэй — ж: брэндийн нэр, салбарын түлхүүр үг.</div>';
+    return;
+  }
+  $('watchlist').innerHTML = `<table class="tbl"><tr>
+      <th>Түлхүүр үг</th><th class="num">24ц</th><th class="num">Өсөлт</th><th class="num">Босго</th><th></th></tr>` +
+    d.items.map(w => {
+      const over = w.growth_pct >= w.threshold_pct && w.recent_count >= 2;
+      return `<tr>
+        <td><a href="#" onclick="quickForecast('${esc(w.keyword)}');return false">${esc(w.keyword)}</a></td>
+        <td class="num">${w.recent_count}</td>
+        <td class="num" style="color:var(--${over ? 'critical' : w.growth_pct > 0 ? 'good-text' : 'muted'});font-weight:600">${w.growth_pct > 0 ? '+' : ''}${w.growth_pct}%</td>
+        <td class="num">${w.threshold_pct}%</td>
+        <td class="num"><button class="btn sm ghost" onclick="delWatch('${esc(w.keyword)}')">✕</button></td>
+      </tr>`;
+    }).join('') + '</table>';
+}
+async function addWatch() {
+  const kw = $('watch-kw').value.trim(), th = parseFloat($('watch-th').value) || 100;
+  if (kw.length < 2) { toast('Түлхүүр үг хэт богино'); return; }
+  await api('/api/watchlist', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ keyword: kw, threshold_pct: th }) });
+  $('watch-kw').value = '';
+  toast(`«${kw}» хяналтад орлоо (босго ${th}%)`);
+  loadAlerts();
+}
+async function delWatch(kw) {
+  await api('/api/watchlist/' + encodeURIComponent(kw), { method: 'DELETE' });
+  toast(`«${kw}» хасагдлаа`);
+  loadAlerts();
+}
+async function checkAlertsNow() {
+  toast('Шалгаж байна...');
+  try {
+    const d = await api('/api/alerts/check', { method: 'POST' });
+    const fired = d.results.filter(r => r.triggered);
+    toast(fired.length ? `${fired.length} үг босго давсан — мэдэгдэл илгээв` : 'Босго давсан үг алга');
+    loadAlerts();
+  } catch (e) { toast('Алдаа: ' + e.message); }
+}
+async function testAlert() {
+  toast('Туршилт илгээж байна...');
+  try {
+    const d = await api('/api/alerts/test', { method: 'POST' });
+    toast(d.sent_via.length ? 'Илгээгдлээ: ' + d.sent_via.join(', ') : 'Суваг тохируулаагүй байна');
+  } catch (e) { toast('Алдаа: ' + e.message); }
+}
+async function loadAlertLog() {
+  try {
+    const d = await api('/api/alerts/log');
+    $('alert-log').innerHTML = d.alerts.length ? d.alerts.map(a => `
+      <div class="list-item">
+        <b>${esc(a.keyword)}</b> — өсөлт ${a.growth_pct > 0 ? '+' : ''}${a.growth_pct}%
+        <span class="chip">${esc(a.sent_via || 'бүртгэл')}</span>
+        <div class="meta">${new Date(a.ts * 1000).toLocaleString('mn-MN')}</div>
+      </div>`).join('') :
+      '<div class="note info">Одоогоор сонордуулга бүртгэгдээгүй.</div>';
+  } catch (e) { $('alert-log').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+
+/* ================= ТАЙЛАН ================= */
+async function loadReports() {
+  try {
+    const d = await api('/api/digest');
+    const cats = d.top_categories.map(c =>
+      `<tr><td>${esc(c.category)}</td><td class="num">${c.article_count}</td><td class="num">${c.share_pct}%</td>
+       <td class="num">${c.change_pct === null ? '—' : (c.change_pct > 0 ? '+' : '') + c.change_pct + '%'}</td></tr>`).join('');
+    const kws = d.top_keywords.slice(0, 8).map(k =>
+      `<tr><td>${esc(k.keyword)}${k.is_new ? ' 🆕' : ''}</td><td class="num">${k.count}</td><td class="num">x${k.burst}</td></tr>`).join('');
+    $('digest-preview').innerHTML = `
+      <div class="row" style="margin-bottom:10px">
+        <span class="chip">${d.period.from} — ${d.period.to}</span>
+        <span class="chip">${d.article_count} мэдээ</span>
+        <span class="chip ok">эерэг ${d.sentiment.positive_pct}%</span>
+        <span class="chip warn">сөрөг ${d.sentiment.negative_pct}%</span>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
+        <div><div class="card-sub" style="margin-bottom:6px">Шилдэг салбарууд</div>
+          <table class="tbl"><tr><th>Салбар</th><th class="num">Мэдээ</th><th class="num">Хувь</th><th class="num">Δ</th></tr>${cats}</table></div>
+        <div><div class="card-sub" style="margin-bottom:6px">Шилдэг сэдвүүд</div>
+          <table class="tbl"><tr><th>Сэдэв</th><th class="num">Тоо</th><th class="num">Өсөлт</th></tr>${kws}</table></div>
+      </div>`;
+  } catch (e) { $('digest-preview').innerHTML = `<div class="err">Алдаа: ${esc(e.message)}</div>`; }
+  loadSchedInfo();
+}
+async function sendDigest() {
+  toast('Digest илгээж байна...');
+  try {
+    const d = await api('/api/digest/send', { method: 'POST' });
+    toast(d.sent ? 'Имэйлээр илгээгдлээ ✅' : (d.note || 'SMTP тохируулаагүй байна'));
+  } catch (e) { toast('Алдаа: ' + e.message); }
+}
+async function loadSchedInfo() {
+  try {
+    const d = await api('/api/scheduler/status');
+    const jobs = Object.entries(d.jobs || {}).map(([name, j]) =>
+      `<div class="senti-row"><span class="sw" style="background:var(--${j.last_ok ? 'good' : 'critical'})"></span>
+       ${name}<b style="font-weight:400;font-size:11.5px;color:var(--muted)">${new Date(j.last_run * 1000).toLocaleTimeString('mn-MN', {hour:'2-digit',minute:'2-digit'})} · ${esc(j.last_info)}</b></div>`).join('');
+    $('sched-info').innerHTML =
+      `<div class="senti-row"><span class="sw" style="background:var(--${d.running ? 'good' : 'muted'})"></span>
+       Төлөв<b>${d.running ? 'ажиллаж байна (' + d.backend + ')' : 'унтраалттай'}</b></div>` +
+      `<div class="senti-row"><span class="sw" style="background:var(--muted)"></span>Мэдээ цуглуулалт<b>${d.intervals.collect_min} мин тутам</b></div>` +
+      (jobs || '<div class="card-sub">Ажил хараахан гүйцэтгэгдээгүй.</div>');
+  } catch (e) { $('sched-info').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+async function runJob(name) {
+  await api('/api/scheduler/run/' + name, { method: 'POST' });
+  toast('Цуглуулалт ард талд эхэллээ — 1 минутын дараа шинэчлэгдэнэ');
+  setTimeout(loadSchedInfo, 5000);
+}
+
+/* ================= Section loaders ================= */
+const LOADERS = {
+  overview: loadOverview, mn: loadMN, world: loadWorld, demand: loadDemand,
+  compare: loadBenchmark, forecast: () => {}, search: () => {},
+  alerts: loadAlerts, reports: loadReports,
+};
+
+/* Эхлэл */
+const initial = location.hash.slice(1);
+go(TITLES[initial] ? initial : 'overview');
+</script>
+</body>
+</html>
